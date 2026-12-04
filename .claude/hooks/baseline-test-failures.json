@@ -1,0 +1,15 @@
+{
+  "source": "docs/phase-0-baseline.md section 3: 9 failing 'should render correctly' snapshot tests (Filter, CartProduct, CartProducts, Cart, Product, Products, GithubCorner, Loader, App). Identities captured from a jest --json run on 2026-12-04 and checked against that list. Human approved gating commits on failures beyond these only (2026-12-04).",
+  "rule": "pre-commit-guard.cjs blocks a commit if any test fails that is not listed here, if any suite fails to run, or if jest produces no result. These 9 are tolerated only because they pre-exist. Remove an entry when its snapshot passes again.",
+  "failures": [
+    "src/components/Cart/Cart.test.tsx :: [components] - Cart should render correctly",
+    "src/components/Cart/CartProducts/CartProducts.test.tsx :: [components] - CartProducts should render correctly",
+    "src/components/Cart/CartProducts/CartProduct/CartProduct.test.tsx :: [components] - CartProduct should render correctly",
+    "src/components/Products/Products.test.tsx :: [components] - Products should render correctly",
+    "src/components/Products/Product/Product.test.tsx :: [components] - Product should render correctly",
+    "src/components/Filter/Filter.test.tsx :: [components] - Filter should render correctly",
+    "src/components/Loader/Loader.test.tsx :: [components] - Loader should render correctly",
+    "src/components/Github/GithubCorner/GithubCorder.test.tsx :: [components] - GithubCorner should render correctly",
+    "src/components/App/App.test.tsx :: [components] - App should render correctly"
+  ]
+}
