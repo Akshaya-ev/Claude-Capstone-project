@@ -1,6 +1,7 @@
 import { useCartContext } from './CartContextProvider';
 import useCartProducts from './useCartProducts';
 import useCartTotal from './useCartTotal';
+import usePromoCode from './usePromoCode';
 
 const useCart = () => {
   const { isOpen, setIsOpen } = useCartContext();
@@ -12,6 +13,7 @@ const useCart = () => {
     decreaseProductQuantity,
   } = useCartProducts();
   const { total, updateCartTotal } = useCartTotal();
+  const promo = usePromoCode();
 
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);
@@ -27,6 +29,7 @@ const useCart = () => {
     decreaseProductQuantity,
     total,
     updateCartTotal,
+    ...promo,
   };
 };
 
