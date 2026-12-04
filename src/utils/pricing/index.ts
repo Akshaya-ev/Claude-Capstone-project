@@ -5,6 +5,15 @@ export { computeSubtotalCents } from './subtotal';
 export { calculateDiscount, percentOfCents } from './discount';
 export { hasItems, meetsMinimum } from './eligibility';
 export { reconcileCode } from './reconcile';
+export {
+  emptyCartRemovalMessage,
+  ineligibleRemovalMessage,
+  notValidMessage,
+  removalMessage,
+  shortfallMessage,
+  successMessage,
+  validationMessage,
+} from './messages';
 export { validateCode } from './validateCode';
 export type { ValidationResult } from './validateCode';
 export { calculateBreakdown } from './breakdown';
