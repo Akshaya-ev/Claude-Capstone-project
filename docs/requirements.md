@@ -36,11 +36,11 @@ Derived from repository docs (`CLAUDE.md`, `.claude/rules/*`), NOT from the stor
 
 ## 4. Promo configuration (Human answer, 2026-12-04)
 
-| Code     | Type                  | Value | Minimum Subtotal      | Expiry                     |
-| -------- | --------------------- | ----- | --------------------- | -------------------------- |
-| SAVE10   | Percentage discount   | 10%   | None given (see A-01) | None (confirmed, see D-02) |
-| FLAT5    | Fixed-amount discount | $5.00 | $30.00                | None (confirmed, see D-02) |
-| FREESHIP | Free shipping         | n/a   | None given (see A-01) | None (confirmed, see D-02) |
+| Code     | Type                  | Value | Minimum Subtotal        | Expiry                     |
+| -------- | --------------------- | ----- | ----------------------- | -------------------------- |
+| SAVE10   | Percentage discount   | 10%   | None (D-34, assumption) | None (confirmed, see D-02) |
+| FLAT5    | Fixed-amount discount | $5.00 | $30.00                  | None (confirmed, see D-02) |
+| FREESHIP | Free shipping         | n/a   | None (D-34, assumption) | None (confirmed, see D-02) |
 
 Only these three codes are in scope; none other was provided.
 
@@ -50,9 +50,9 @@ Consistency check (AC-02): $50.00 x 10% = $5.00, which matches the human-confirm
 
 Each is unconfirmed unless stated.
 
-- A-01 (ASSUMPTION, to confirm): the human gave no minimum for SAVE10 and FREESHIP. This is read only as "no minimum was given", not as a confirmed "no minimum".
+- A-01 (RESOLVED by D-34, still an assumption): the human decided SAVE10 and FREESHIP have no minimum spend and labelled this an assumption, not something from the story. Only FLAT5 has a minimum ($30.00).
 - A-02 (RESOLVED, no longer an assumption): the human confirmed no code expires (D-02). Consequence: the expiry check in REQ-02 is not exercised by any configured code. Whether the config structure should still support an optional expiry is not decided (OQ-11).
-- A-05 (ASSUMPTION, to confirm): in the D-14 and D-15 messages, `{CODE}` is the canonical code name (for example SAVE10, uppercase), and the surrounding quotes are straight double quotes. The human gave a format, not an example for a mixed-case entry.
+- A-05 (RESOLVED by D-35): `{CODE}` in the D-14 and D-15 messages is the canonical uppercase code name (for example SAVE10), whatever the shopper typed. The straight double quotes in the D-14 and D-15 text are kept as written.
 - A-03 (ASSUMPTION): the currency is USD with `$` display, as in the current cart (`src/contexts/cart-context/useCartTotal.ts:34-35`).
 - A-04 (ASSUMPTION): the promo state is not persisted across reloads. No `localStorage` or `sessionStorage` use was found in non-test code under `src/` (grep, no matches). Cart persistence itself was not otherwise investigated.
 
@@ -87,7 +87,7 @@ Each needs human acceptance or rejection. None adds a business value; each resta
 - P-03 (from REQ-07): Given a code is applied, when items are added so the Subtotal changes, then the breakdown is recalculated automatically.
 - P-04 (from REQ-01, AC-01): Given the cart becomes empty while a code is applied, then the promo input is not available. (What happens to the applied code is open: see OQ-14.)
 - P-05 (from AC-08): Given a discount that equals or exceeds the Subtotal (for example 100%), then Total equals the Shipping amount, and equals $0.00 when Shipping is $0.00.
-- P-06 (from REQ-04, AC-03): Given a code is applied, when the shopper applies an invalid code, then the existing applied code remains active. (Not stated in story: see OQ-15.)
+- P-06 (from REQ-04, AC-03): Given a code is applied, when the shopper applies an invalid code, then the existing applied code remains active. (Not stated in story. Accepted by the human via D-33, which resolves OQ-15.)
 - P-07 (from REQ-08): Given a code is applied, then the installment hint is computed from the final Total, not the Subtotal.
 
 ## 8. Traceability (REQ to AC to tests)
@@ -137,12 +137,12 @@ The story does not answer these and no value has been assumed. Each must be answ
 
 | ID    | Question                                                                                                                                                                    | Why it matters                                                                           | Status                                                                                         |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| OQ-10 | Confirm A-01: SAVE10 and FREESHIP have no minimum.                                                                                                                          | Eligibility rules.                                                                       | OPEN                                                                                           |
+| OQ-10 | Confirm A-01: SAVE10 and FREESHIP have no minimum.                                                                                                                          | Eligibility rules.                                                                       | RESOLVED: no minimum for SAVE10 or FREESHIP (D-34, human assumption)                           |
 | OQ-11 | No expiry is confirmed (D-02). Remaining question: should the config support an optional expiry anyway?                                                                     | REQ-02 scope.                                                                            | OPEN (partly resolved)                                                                         |
 | OQ-12 | Does "installment hint" mean the cart footer hint at `Cart.tsx:59-70`? Should it be Total / max installments?                                                               | REQ-08.                                                                                  | OPEN                                                                                           |
 | OQ-13 | The Checkout confirmation is currently an `alert()` with Subtotal. Keep the alert and show the final Total, and in what format (should it also list Discount and Shipping)? | AC-08 says "the confirmation shows the final Total including the discount and shipping". | OPEN                                                                                           |
 | OQ-14 | If the cart becomes empty while a code is applied, is the code cleared? Does the "ineligible" message appear?                                                               | Empty-cart behavior.                                                                     | RESOLVED in principle (D-17); message text and display location are new questions OQ-20, OQ-21 |
-| OQ-15 | Does a rejected code leave the previously applied code active?                                                                                                              | REQ-04 / AC-03 behavior.                                                                 | OPEN                                                                                           |
+| OQ-15 | Does a rejected code leave the previously applied code active?                                                                                                              | REQ-04 / AC-03 behavior.                                                                 | RESOLVED: a rejected code leaves the previous one active (D-33)                                |
 | OQ-16 | Is the Discount display for a free-shipping code $0.00, or is the code name shown on the Discount line?                                                                     | REQ-05 "Discount (with the applied code)".                                               | OPEN                                                                                           |
 
 Blocking questions still open: none. All 9 original blocking questions (OQ-01 to OQ-09) are resolved, as are OQ-17 and OQ-18, which were raised later.
@@ -185,10 +185,10 @@ Confirmed decisions only. Open items are in Section 10, not here.
 
 New questions raised by these decisions (not answered, nothing assumed):
 
-- OQ-20: what is the exact text of the D-17 empty-cart removal message? D-15's text says "no longer meets the eligibility requirements"; the human did not say whether to reuse it.
+- OQ-20 (RESOLVED by D-36): what is the exact text of the D-17 empty-cart removal message?
 - OQ-21: with the input hidden when empty (D-21), where does the D-17 message appear? Its region must stay mounted when the cart is empty.
 - OQ-22: does D-22 mean the installment hint is formatted with `formatPrice` (`toFixed(2)`) as today, or rounded half-up in integer cents first (D-13)? The two can differ on exact ties.
-- OQ-23: D-20 "until the next ... cart modification": does the D-15 / D-17 message clear on the same modification that produced it? Read as: it is set by that modification and cleared by the next one.
+- OQ-23 (RESOLVED by D-37): D-20 "until the next ... cart modification": does the D-15 / D-17 message clear on the same modification that produced it?
 - OQ-24: D-F fixes only the order. Footer height and pinned versus scrolling layout are still undecided.
 - Still open from DR-08: re-applying the same code, OQ-15 (rejected code and the previous code), the no-code installment hint now including shipping, and the checkout alert label.
 
@@ -209,6 +209,20 @@ New questions raised by these decisions (not answered, nothing assumed):
 Proceed instruction: "Proceed with the approved task order."
 
 Follow-up (human, Akshaya EV, 2026-12-04): **D-32** resolves OQ-11 and the D-24 conflict: use **no expiry support**. The promo config has no `expiresAt` field and no clock argument, consistent with D-02 and the accepted DR-12 trim. D-24 is superseded by D-32.
+
+### 11.3 Decisions given after T-10 (human, Akshaya EV, 2026-12-04)
+
+| ID   | Decision as given                                                                                                                             | Resolves                                |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| D-33 | A rejected code leaves the previously applied code active (AC-03, REQ-04).                                                                    | OQ-15; accepts proposed criterion P-06  |
+| D-34 | SAVE10 and FREESHIP have no minimum spend. Only FLAT5 has a minimum ($30.00). The human labelled this an assumption.                          | OQ-10, A-01                             |
+| D-35 | `{CODE}` in messages is the uppercase canonical code name.                                                                                    | A-05                                    |
+| D-36 | The empty-cart removal message is exactly `Promo code removed because the cart is empty.` It has no `{CODE}`, unlike D-15.                    | OQ-20; gives the text for D-17 and D-27 |
+| D-37 | A message clears on the next Apply, Remove, or cart change. A message set by a cart change (D-15, D-36) is therefore cleared by the next one. | OQ-23; completes D-20 and D-28          |
+
+These supersede the "stays open" notes on OQ-10, A-05, OQ-20 and OQ-23 in 11.1 and 11.2.
+
+Still open after these: OQ-21 (where the D-36 message is shown while the input is hidden), OQ-22 (hint rounding method), OQ-24 (footer height and layout), OQ-12, OQ-13, OQ-16, re-applying the same code, the no-code installment hint including shipping, and the checkout alert label.
 
 ## 12. Approval
 

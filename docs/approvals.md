@@ -16,6 +16,19 @@ No phase is approved until a human reviewer records the decision here. Do not fi
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------- | ---------------------------------------- |
 | Commit-gate change: `.claude/hooks/scripts/pre-commit-guard.cjs` blocks a commit only for test failures beyond the 9 baseline failures listed in `.claude/hooks/baseline-test-failures.json` (from `docs/phase-0-baseline.md`); suites that fail to run, a missing test report, or a failed secret check still block | Akshaya EV | 2026-12-04        | Approved (stated by the user in session) |
 
+## Decisions recorded by the human (after Phase 4)
+
+Stated by the user in session and recorded in `docs/requirements.md` Section 11.3. These are decisions, not phase approvals.
+
+| Decision                                                                                               | Reviewer   | Date (YYYY-MM-DD) | Recorded as                                     |
+| ------------------------------------------------------------------------------------------------------ | ---------- | ----------------- | ----------------------------------------------- |
+| OQ-15: a rejected code leaves the previously applied code active (AC-03, REQ-04)                       | Akshaya EV | 2026-12-04        | D-33; proposed criterion P-06 accepted          |
+| OQ-10: no minimum for SAVE10 or FREESHIP; only FLAT5 has $30.00. The human labelled this an assumption | Akshaya EV | 2026-12-04        | D-34 (A-01)                                     |
+| A-05: `{CODE}` in messages is the uppercase canonical code name                                        | Akshaya EV | 2026-12-04        | D-35                                            |
+| OQ-20: empty-cart removal message is exactly `Promo code removed because the cart is empty.`           | Akshaya EV | 2026-12-04        | D-36                                            |
+| OQ-23: a message clears on the next Apply, Remove, or cart change                                      | Akshaya EV | 2026-12-04        | D-37                                            |
+| OQ-11: no expiry support (no `expiresAt`, no clock argument); supersedes D-24                          | Akshaya EV | 2026-12-04        | D-32 (stated earlier, recorded in requirements) |
+
 ## Notes on approvals
 
 Phase 4 (2026-12-04, stated by the user in session): the Decision cell is exactly "Approved" because the pre-edit hook matches that format. Details:
