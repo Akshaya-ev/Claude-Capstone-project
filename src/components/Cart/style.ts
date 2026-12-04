@@ -176,7 +176,13 @@ export const CartFooter = styled.div`
   position: absolute;
   bottom: 0;
   width: 100%;
-  height: 200px;
+  /* Auto height (OQ-24): grows with the promo form, messages and breakdown.
+     200px is the old fixed height and the space CartProducts already leaves
+     below the list; FooterSpacer adds the rest. The max height and scroll keep
+     the controls reachable on short screens. */
+  min-height: 200px;
+  max-height: 80%;
+  overflow-y: auto;
   z-index: 2;
   background-color: ${({ theme }) => theme.colors.primary};
 
@@ -190,4 +196,16 @@ export const CartFooter = styled.div`
     left: 0;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.2), transparent);
   }
+`;
+
+// Space below the product list that matches the auto-height footer (OQ-24).
+// The height is measured and set in Cart.tsx.
+export const FooterSpacer = styled.div`
+  width: 100%;
+`;
+
+export const InstallmentHint = styled.p`
+  margin: 0;
+  text-align: right;
+  color: #5b5a5e;
 `;
