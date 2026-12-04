@@ -223,10 +223,11 @@ Follow-up (human, Akshaya EV, 2026-12-04): **D-32** resolves OQ-11 and the D-24 
 | D-39 | "Installment hint" means the cart footer hint (`OR UP TO N x ...`). It is the final Total divided by the maximum `installments` across the cart products.                                              | OQ-12; REQ-08; P-07 accepted            |
 | D-40 | The hint is rounded half up in integer cents first (D-13), then formatted for display.                                                                                                                 | OQ-22                                   |
 | D-41 | A cart with no code also bases the hint on the Total (which includes shipping), not the Subtotal.                                                                                                      | the no-code hint base                   |
+| D-42 | The amount in the Checkout alert is formatted `$55.00`, with no space after the currency symbol, as in the breakdown. The installment hint keeps its existing `$ 6.11` format.                         | Phase 6 review R-03                     |
 
 These supersede the "stays open" notes on OQ-10, A-05, OQ-20 and OQ-23 in 11.1 and 11.2.
 
-D-38 to D-41 were given by the human (Akshaya EV, 2026-12-04) by accepting the proposals for T-16 in session. They supersede the "OPEN" status of OQ-12, OQ-13 and OQ-22 and the open notes on the no-code hint base and the checkout alert label. Still open: OQ-16, OQ-21, OQ-24 (needs a browser check) and re-applying the same code. The display format of the amount inside the alert (`$55.00`, as in the breakdown) was not stated and is an implementation assumption.
+D-38 to D-41 were given by the human (Akshaya EV, 2026-12-04) by accepting the proposals for T-16 in session. They supersede the "OPEN" status of OQ-12, OQ-13 and OQ-22 and the open notes on the no-code hint base and the checkout alert label. Still open: OQ-16, OQ-21, OQ-24 (needs a browser check) and re-applying the same code. The display format of the amount inside the alert (`$55.00`, as in the breakdown) was not stated at that point; it was confirmed by the human as D-42 in the Phase 6 review.
 
 Still open after these: OQ-21 (where the D-36 message is shown while the input is hidden), OQ-22 (hint rounding method), OQ-24 (footer height and layout), OQ-12, OQ-13, OQ-16, re-applying the same code, the no-code installment hint including shipping, and the checkout alert label.
 
