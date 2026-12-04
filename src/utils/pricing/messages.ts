@@ -1,4 +1,4 @@
-import formatPrice from '../formatPrice';
+import { formatCents } from './format';
 import { PromoCodeId } from './types';
 import { ValidationResult } from './validateCode';
 
@@ -34,10 +34,7 @@ export const shortfallMessage = (
   shortfallCents: number,
   currencyFormat: string = '$'
 ): string =>
-  `Add ${currencyFormat}${formatPrice(
-    shortfallCents / 100,
-    'USD'
-  )} more to use this code`;
+  `Add ${formatCents(shortfallCents, currencyFormat)} more to use this code`;
 
 // Message for the result of validateCode.
 export const validationMessage = (result: ValidationResult): string => {

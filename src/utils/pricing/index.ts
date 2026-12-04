@@ -16,6 +16,7 @@ export {
 } from './messages';
 export { validateCode } from './validateCode';
 export type { ValidationResult } from './validateCode';
+export { formatCents } from './format';
 export { calculateBreakdown } from './breakdown';
 export type { IBreakdown } from './breakdown';
 export {
