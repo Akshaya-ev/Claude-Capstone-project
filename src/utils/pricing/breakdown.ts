@@ -33,7 +33,14 @@ export const calculateBreakdown = (
   const subtotalCents = computeSubtotalCents(items);
   const discountCents = calculateDiscount(code, subtotalCents, rules);
   // Shipping reads the pre-discount Subtotal (D-07).
-  const shippingCents = calculateShipping(items, code, subtotalCents);
+  // Only lines that are actually bought count: a quantity-0 line is not in the
+  // order, so it neither adds shipping to an empty cart nor takes free shipping
+  // away (R-01, DR-05). An empty list ships for $0.00.
+  const shippingCents = calculateShipping(
+    items.filter((item) => item.quantity > 0),
+    code,
+    subtotalCents
+  );
 
   return {
     subtotalCents,

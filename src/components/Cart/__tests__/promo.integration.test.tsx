@@ -300,6 +300,22 @@ describe('[integration] - promo code and pricing breakdown', () => {
     });
   });
 
+  describe('a cart whose only line is at quantity 0 (R-01)', () => {
+    test('shows $0.00 everywhere, no installment hint, and no promo input', () => {
+      openWith(product(1, 50));
+      click('less 1'); // the UI disables the minus button at 1; this is a non-UI caller
+
+      expect(amounts()).toEqual({
+        subtotal: '$0.00',
+        discount: '$0.00',
+        shipping: '$0.00',
+        total: '$0.00',
+      });
+      expect(screen.queryByText(/OR UP TO/)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Promo code')).not.toBeInTheDocument();
+    });
+  });
+
   describe('AC-08: Remove and the Total', () => {
     test('Given a code, when Remove is clicked, then the breakdown reverts', () => {
       openWith(product(1, 50));

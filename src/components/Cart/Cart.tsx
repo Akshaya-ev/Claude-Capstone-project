@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import formatPrice from 'utils/formatPrice';
-import { formatCents, installmentCents } from 'utils/pricing';
+import { formatCents, hasItems, installmentCents } from 'utils/pricing';
 import CartProducts from './CartProducts';
 import PricingBreakdown from './PricingBreakdown';
 import PromoCode from './PromoCode';
@@ -94,7 +94,7 @@ const Cart = () => {
               currencyFormat={total.currencyFormat}
               currencyId={total.currencyId}
             />
-            {total.installments ? (
+            {total.installments && hasItems(products) ? (
               <S.InstallmentHint>
                 {`OR UP TO ${total.installments} x ${
                   total.currencyFormat

@@ -191,5 +191,29 @@ describe('[pricing] - calculateBreakdown', () => {
       expect(calculateBreakdown([], 'SAVE10').totalCents).toBe(0);
       expect(calculateBreakdown([], 'FREESHIP').totalCents).toBe(0);
     });
+
+    test('a cart whose lines are all at quantity 0 is empty too: no shipping, Total $0.00 (R-01)', () => {
+      const zeroQuantity = [item(50, 0), item(20, 0, true)];
+      expect(calculateBreakdown(zeroQuantity, null)).toEqual({
+        subtotalCents: 0,
+        discountCents: 0,
+        shippingCents: 0,
+        totalCents: 0,
+        appliedCode: null,
+      });
+      expect(calculateBreakdown(zeroQuantity, 'SAVE10').totalCents).toBe(0);
+    });
+
+    test('a quantity-0 line does not change shipping for the lines that remain (R-01)', () => {
+      // The remaining line is not free-shipping, so the flat fee applies. The
+      // quantity-0 free-shipping line must not make the cart ship free.
+      const mixed = [item(20, 1), item(5, 0, true)];
+      expect(calculateBreakdown(mixed, null).shippingCents).toBe(500);
+    });
+
+    test('a quantity-0 paid line does not take free shipping away from a free-shipping line that is bought (R-01)', () => {
+      const bought = [item(20, 1, true), item(15, 0, false)];
+      expect(calculateBreakdown(bought, null).shippingCents).toBe(0);
+    });
   });
 });

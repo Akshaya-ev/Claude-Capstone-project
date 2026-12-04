@@ -11,9 +11,11 @@ export const Form = styled.form`
   gap: 8px;
 `;
 
-// Visible label, kept compact to fit the cart footer.
+// Visible label, kept compact to fit the cart footer. Text is #b4b3b8 and the
+// input border #8b8a90 on the #1b1a20 footer: 8.3:1 and 5.1:1, above the WCAG AA
+// 4.5:1 text and 3:1 non-text minimums (R-02). The old #5b5a5e was 2.5:1.
 export const Label = styled.label`
-  color: #5b5a5e;
+  color: #b4b3b8;
   text-transform: uppercase;
   white-space: nowrap;
 `;
@@ -23,7 +25,7 @@ export const Input = styled.input`
   min-width: 0;
   box-sizing: border-box;
   padding: 6px 8px;
-  border: 1px solid #5b5a5e;
+  border: 1px solid #8b8a90;
   color: #ececec;
   background-color: transparent;
   text-transform: uppercase;
