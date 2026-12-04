@@ -17,6 +17,7 @@ export {
 export { validateCode } from './validateCode';
 export type { ValidationResult } from './validateCode';
 export { formatCents } from './format';
+export { installmentCents } from './installment';
 export { calculateBreakdown } from './breakdown';
 export type { IBreakdown } from './breakdown';
 export {

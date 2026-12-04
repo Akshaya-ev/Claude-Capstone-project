@@ -336,15 +336,8 @@ describe('[integration] - promo code and pricing breakdown', () => {
     // shipped codes, so it is tested with injected rules in discount.test.ts
     // and breakdown.test.ts (plan T-04, T-07).
 
-    // Not tested yet: "when they click Checkout, the confirmation shows the
-    // final Total including the discount and shipping". It depends on T-16 and
-    // the open OQ-13 (alert content and label), so no wording is assumed here.
-    test.todo(
-      'AC-08: the Checkout confirmation shows the final Total (blocked by T-16, OQ-13)'
-    );
-    test.todo(
-      'P-07: the installment hint is computed from the final Total (blocked by T-16, OQ-12, OQ-22)'
-    );
+    // The Checkout confirmation (AC-08, D-38) and the installment hint on the
+    // final Total (P-07, D-39 to D-41) are tested in Cart.checkout.test.tsx.
   });
 
   describe('P-06: a rejected code leaves the applied one active (D-33)', () => {

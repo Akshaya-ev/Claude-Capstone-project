@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import formatPrice from 'utils/formatPrice';
+import { formatCents, installmentCents } from 'utils/pricing';
 import CartProducts from './CartProducts';
 import PricingBreakdown from './PricingBreakdown';
 import PromoCode from './PromoCode';
@@ -35,9 +36,11 @@ const Cart = () => {
 
   const handleCheckout = () => {
     if (total.productQuantity) {
+      // The confirmation shows the final Total only (AC-08, D-38).
       alert(
-        `Checkout - Subtotal: ${total.currencyFormat} ${formatPrice(
-          total.totalPrice,
+        `Checkout - Total: ${formatCents(
+          breakdown.totalCents,
+          total.currencyFormat,
           total.currencyId
         )}`
       );
@@ -96,7 +99,9 @@ const Cart = () => {
                 {`OR UP TO ${total.installments} x ${
                   total.currencyFormat
                 } ${formatPrice(
-                  total.totalPrice / total.installments,
+                  // Final Total / max installments, half up in cents (D-39, D-40, D-41).
+                  installmentCents(breakdown.totalCents, total.installments) /
+                    100,
                   total.currencyId
                 )}`}
               </S.InstallmentHint>
