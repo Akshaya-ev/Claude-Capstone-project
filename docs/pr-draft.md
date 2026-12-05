@@ -1,0 +1,143 @@
+Status: Pending human review
+
+# PR draft: Promo codes and itemized pricing breakdown (User Story 1)
+
+- Branch: `feature/claude-sdlc`, base: `main`.
+- This is a draft for human review. No PR has been created, nothing has been pushed, and no reviewer has signed off.
+
+> **Pricing is client-side only.** Promo rules, shipping rules and all totals are computed in the browser. The repository has no backend, and no server validates any of it. Totals shown in the cart and in the Checkout alert are not authoritative. They must be revalidated server-side when a backend or real checkout is added (when applicable).
+
+> **Uncommitted work is not part of this PR yet.** The React 18 type fix (see Changes Made) and the `docs/verification.md` and `docs/approvals.md` changes exist only in the working tree. A commit has not been authorized by the human. Until it is committed, they are not in the branch history and must not be treated as part of this PR.
+
+## Summary
+
+Adds promo-code support and an itemized pricing breakdown to the cart, as specified in `docs/requirements.md` (REQ-01 to REQ-08, AC-01 to AC-08).
+
+- A shopper with items in the cart gets a promo code input with an Apply button and a breakdown of Subtotal, Discount (with the applied code), Shipping and Total.
+- Three configured codes: SAVE10 (10% off the Subtotal), FLAT5 ($5.00 off, Subtotal of at least $30.00) and FREESHIP (free shipping). None expires.
+- Only one code is active at a time. The code is re-validated when the cart changes and is removed with a visible message if it no longer qualifies.
+- The Checkout alert and the installment hint now use the final Total instead of the Subtotal.
+- All money is calculated in integer cents in pure functions under `src/utils/pricing` and displayed with two decimals through the existing `formatPrice`.
+
+Business rules come from the story and `docs/requirements.md` (decisions D-01 to D-42). Where the story gives no wording, the exact message text rests on those recorded decisions.
+
+## Changes Made
+
+These items are in the branch history. The branch has 23 commits after `main` (derived from `.git/logs/HEAD`, since `git log main..HEAD` could not be run by the drafting agent; the maintainer should confirm with `git log main..HEAD --oneline`).
+
+**Pricing module (new, pure, no React): `src/utils/pricing/`**
+
+- Promo configuration, code normalization (trim and uppercase), cents Subtotal.
+- Discount (percentage and fixed, capped at the Subtotal), shipping ($5.00 flat fee; free for all-free-shipping carts, FREESHIP, or Subtotal of $100.00 or more), breakdown (Total never negative), code validation with exact shortfall, re-validation, installment hint in integer cents, and message builders.
+- Unit tests beside each module, including boundary tests at $29.99 and $30.00, $99.99 and $100.00, and odd-cent rounding.
+
+**Cart state: `src/contexts/cart-context/`**
+
+- `CartContextProvider.tsx` holds the applied code and message and runs the re-validation effect.
+- New `usePromoCode.ts` (apply, remove, derived breakdown), exposed additively through `useCart.ts`.
+- `useCartTotal.ts` and `useCartProducts.ts` are unchanged.
+- The `useCart` test mock was fixed (test only).
+
+**UI: `src/components/Cart/`**
+
+- New `PromoCode` component: labelled input, form submit, Apply disabled for empty or whitespace input, always-mounted alert region, focus returned to the input after Remove, hidden when the cart is empty.
+- New `PricingBreakdown` component replacing the old SUBTOTAL block.
+- `Cart.tsx` and `style.ts`: footer wiring, Checkout alert now reads `Checkout - Total: $55.00` style (final Total only, D-38, D-42), installment hint based on the final Total (D-39 to D-41) and hidden when no item is bought.
+- Phase 6 review fixes: quantity-0 lines are ignored for shipping and for the hint (R-01); label, input border and breakdown text colours raised to `#b4b3b8` and `#8b8a90` (R-02, calculated 8.30:1 and 5.05:1 on `#1b1a20`, not checked in a browser).
+
+**Tests added or extended**
+
+- Component tests for `PromoCode` and `PricingBreakdown`, footer and checkout tests, integration tests for AC-01 to AC-08, boundary tests through real quantity changes, `promoReconcile` and `usePromoCode` tests.
+
+**Tooling and docs in the branch history**
+
+- `package.json`: `typecheck` script (`tsc --noEmit`).
+- `.claude/hooks`: the commit gate blocks only test failures beyond the 9 baseline failures (approved by Akshaya EV, 2026-12-04, per `docs/approvals.md`).
+- SDLC framework and phase documents under `docs/` (requirements, architecture, design review, implementation plan, code review, baseline records).
+
+**Pending a commit, NOT yet part of this PR**
+
+The human has not authorized a commit of these. Once committed, this section should move into the list above.
+
+- React 18 type fix: `package.json` and `package-lock.json` (`@types/react` and `@types/react-dom` raised from ^17 to ^18), `CartContextProvider.tsx` and `ProductsContextProvider.tsx` (typed `FC<PropsWithChildren>`), and three test files in `src/contexts/cart-context/__tests__` (`promoReconcile.test.tsx`, `useCartProducts.test.tsx`, `usePromoCode.test.tsx`).
+- `docs/verification.md` (new, untracked) and the `docs/approvals.md` changes.
+
+Untracked and unrelated to the change: `.vscode/` and `User Story/`. They are not intended for this PR unless the human decides otherwise.
+
+## Test Evidence
+
+Only commands that were actually run are listed. All runs used Node v26.12.0 (the project pins 14.17.3) with dependencies resolved fresh, not from the lockfile. The agent that drafted this text ran none of them; the figures come from `docs/verification.md` and from results the main session reported.
+
+**Latest full run, after the React 18 type fix, on the uncommitted working tree (reported by the main session)**
+
+- Tests: 39 suites passed, 304 tests passed.
+- Snapshots: 12 passed.
+- `tsc --noEmit`: 0 errors.
+- `npm run lint`: 7 errors and 2 warnings, all in files this change does not touch (unchanged from the baseline).
+- `npm start` compiled with "No issues found" on a temporary port (main session) and, per the human, on port 3001.
+
+**Coverage (last measured, not re-run after the type fix)**
+
+- Statements 95.69%, branches 90%, functions 94.92%, lines 96.18%, against thresholds of 90%, 64%, 90% and 90%.
+- These numbers come from a run that still had the 9 baseline snapshot failures. The reason those 9 snapshot tests now pass is unexplained, and no snapshot file was changed. Coverage after the type fix has not been measured.
+
+**Earlier run before the type fix (`docs/verification.md` sections 3.2 to 3.5, superseded for typecheck and snapshots)**
+
+- Full suite: 9 failed, 295 passed, 304 total; 9 snapshot failures, all class-hash drift in tests this feature did not change.
+- `tsc --noEmit`: 10 errors, identical in file and count to `docs/phase-0-baseline.md`.
+- Lint: 7 errors and 2 warnings.
+
+**Manual UAT (reported by the human, not observed by any agent)**
+
+- Akshaya EV reported on 2026-12-05 that AC-01 to AC-08 passed in a browser on `http://localhost:3001`.
+- Only a per-AC summary was given. The per-step Pass and Fail cells in `docs/verification.md` section 5 are blank, and no browser name, version or viewport was reported.
+
+**Not verified**
+
+- Footer layout (OQ-24) at mobile and 450 px widths, and the possible clipping of the footer shadow.
+- Keyboard use, screen reader announcements, and colour contrast measured in a browser.
+- Node 14.17.3.
+- A real `alert()` dialog and real Enter-key submission (jsdom simulations only).
+- The production catalog (Firebase URL).
+
+## Known Limitations
+
+- **Client-side pricing only.** All promo validation, discounts, shipping and totals are calculated in the browser. There is no backend. Totals must be revalidated server-side later, when a backend or real checkout is added (when applicable). The promo configuration and thresholds are in client code.
+- **Uncommitted changes.** The React 18 type fix and the verification and approval documentation changes are not in the branch history until the human authorizes a commit.
+- **Coverage not current.** Coverage was not re-run after the type fix. The figures reported come from a run with 9 snapshot failures.
+- **Unexplained snapshot result.** The 9 baseline snapshot tests now pass and the reason is unknown. The 12 passing snapshots should not be read as proof that markup is unchanged.
+- **Lint is not clean.** 7 errors and 2 warnings remain in files this change does not touch.
+- **Environment.** Only Node v26.12.0 was used. Node 14.17.3 is untested. The lockfile was out of sync with `package.json` at baseline, so dependency versions were resolved fresh.
+- **Manual checks outstanding.** Footer layout (OQ-24), keyboard, screen reader and browser contrast were not verified. R-02 contrast values are calculations only.
+- **Open decisions, not defects:**
+  - OQ-16: whether the Discount line for FREESHIP shows `$0.00` or the code name. It currently shows `Discount (FREESHIP)` and `$0.00`.
+  - OQ-21: where the empty-cart removal message shows while the input is hidden. It currently shows in the always-mounted alert region.
+  - OQ-24: footer height and pinned versus scrolling layout.
+  - Re-applying the same already-applied code is undefined and untested by design.
+- **Deferred scope.** No expiry support (D-32): the promo configuration has no `expiresAt` field and no clock argument, so the expiry check in REQ-02 is not exercised.
+- **Deferred review findings** (`docs/code-review.md`):
+  - R-04: the alert region is assertive for success messages, an identical repeated message may not be announced again, and the input has no `aria-describedby`.
+  - R-05: duplicate `sku` values in `Cart.checkout.test.tsx` produce React key warnings.
+  - R-06: dead styled exports in `Cart/style.ts`, substring assertions in UI tests, and Enter simulated with `fireEvent.submit`.
+- **Display formats differ on purpose.** The Checkout alert amount is `$55.00` (D-42) and the installment hint keeps its existing `$ 6.11` format.
+- **100% or oversized discounts** are tested only with injected rules at unit level. No configured code can reach them in the UI.
+- **Catalog limits.** The exact story figures ($20.00, $29.99, $30.00, $35.00, $99.99) cannot be built from the real catalog and are covered by automated tests with fixtures.
+- **Approval state of source documents.** `docs/approvals.md` records Phases 0 to 6 as approved by Akshaya EV. The `Status:` lines in `docs/requirements.md`, `docs/architecture.md`, `docs/design-review.md`, `docs/code-review.md` and `docs/verification.md` still read `Pending human review`. The Phase 7 row records the user's instruction to proceed, not an explicit "Approve Phase 7". The line-by-line human comparison of the requirements against the story document has not been done.
+- **Dependency change pending.** The pending type fix changes `@types/react` and `@types/react-dom` in `package.json` and edits `package-lock.json`. `docs/impl-plan.md` (ER-2) said not to commit lockfile changes as part of this story. The human should decide this before committing.
+
+## Reviewer Checklist
+
+- [ ] Confirm the commit list with `git log main..HEAD --oneline`, and decide whether the pending React 18 type fix and documentation changes are committed before or after this PR is opened.
+- [ ] Decide whether the `package-lock.json` change in the pending type fix is acceptable, given ER-2 in `docs/impl-plan.md`.
+- [ ] Re-run `npm run typecheck`, `npm run lint` and `npm test -- --watchAll=false` and compare with the Test Evidence section.
+- [ ] Re-run `npm test -- --coverage --watchAll=false` and compare with the 90/64/90/90 thresholds. Coverage has not been measured since the type fix.
+- [ ] Investigate why the 9 baseline snapshot tests now pass, and confirm no snapshot file differs from `main`.
+- [ ] Confirm that client-side-only pricing is acceptable for now, and that server-side revalidation of totals is tracked for when a backend exists.
+- [ ] Compare the exact message texts in `docs/verification.md` section 2 with the story and decisions D-14, D-15, D-16, D-36, D-38 and D-42.
+- [ ] Complete the manual checks not yet done: footer layout at mobile and 450 px (OQ-24), keyboard use, screen reader, and contrast (R-02).
+- [ ] Decide the open items: OQ-16, OQ-21, OQ-24 and re-applying the same code.
+- [ ] Decide whether deferred findings R-04, R-05 and R-06 are acceptable for this PR or need follow-up.
+- [ ] Confirm that Phase 7 is approved, or correct the Phase 7 row in `docs/approvals.md`.
+- [ ] Review the `Status:` lines of the phase documents and update them yourself where appropriate.
+- [ ] Confirm that `.vscode/` and `User Story/` stay out of the PR.
+- [ ] Authorize explicitly, as a separate action, any commit, push and PR creation.
