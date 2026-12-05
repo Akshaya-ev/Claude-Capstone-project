@@ -7,7 +7,7 @@ Status: Pending human review
 
 > **Pricing is client-side only.** Promo rules, shipping rules and all totals are computed in the browser. The repository has no backend, and no server validates any of it. Totals shown in the cart and in the Checkout alert are not authoritative. They must be revalidated server-side when a backend or real checkout is added (when applicable).
 
-> **Uncommitted work is not part of this PR yet.** The React 18 type fix (see Changes Made) and the `docs/verification.md` and `docs/approvals.md` changes exist only in the working tree. A commit has not been authorized by the human. Until it is committed, they are not in the branch history and must not be treated as part of this PR.
+> **Everything described here is committed.** The React 18 type fix (`4fba41b`) and the docs (`e6eed4a`) were committed on 2026-12-05 at the human's request. Nothing is pushed. `.vscode/` and `User Story/` are untracked and not part of the PR.
 
 ## Summary
 
@@ -23,7 +23,7 @@ Business rules come from the story and `docs/requirements.md` (decisions D-01 to
 
 ## Changes Made
 
-These items are in the branch history. The branch has 23 commits after `main` (derived from `.git/logs/HEAD`, since `git log main..HEAD` could not be run by the drafting agent; the maintainer should confirm with `git log main..HEAD --oneline`).
+These items are in the branch history. `git rev-list --count main..HEAD` gave 25 before the commit that updates this draft, so the branch has 26 commits after `main` once that commit is made. Confirm with `git log main..HEAD --oneline`.
 
 **Pricing module (new, pure, no React): `src/utils/pricing/`**
 
@@ -55,12 +55,15 @@ These items are in the branch history. The branch has 23 commits after `main` (d
 - `.claude/hooks`: the commit gate blocks only test failures beyond the 9 baseline failures (approved by Akshaya EV, 2026-12-04, per `docs/approvals.md`).
 - SDLC framework and phase documents under `docs/` (requirements, architecture, design review, implementation plan, code review, baseline records).
 
-**Pending a commit, NOT yet part of this PR**
+**React 18 type fix (commit `4fba41b`)**
 
-The human has not authorized a commit of these. Once committed, this section should move into the list above.
+- `package.json` and `package-lock.json`: `@types/react` and `@types/react-dom` raised from ^17 to ^18 (npm placed them in `devDependencies`).
+- `CartContextProvider.tsx` and `ProductsContextProvider.tsx`: typed `FC<PropsWithChildren>`.
+- Three test files in `src/contexts/cart-context/__tests__` (`promoReconcile.test.tsx`, `useCartProducts.test.tsx`, `usePromoCode.test.tsx`): wrapper typing and a module cast. No behaviour change.
 
-- React 18 type fix: `package.json` and `package-lock.json` (`@types/react` and `@types/react-dom` raised from ^17 to ^18), `CartContextProvider.tsx` and `ProductsContextProvider.tsx` (typed `FC<PropsWithChildren>`), and three test files in `src/contexts/cart-context/__tests__` (`promoReconcile.test.tsx`, `useCartProducts.test.tsx`, `usePromoCode.test.tsx`).
-- `docs/verification.md` (new, untracked) and the `docs/approvals.md` changes.
+**Verification and delivery docs (commit `e6eed4a`)**
+
+- `docs/verification.md`, the Phase 6 and Phase 7 rows in `docs/approvals.md`, this draft, and `CHANGELOG.md`.
 
 Untracked and unrelated to the change: `.vscode/` and `User Story/`. They are not intended for this PR unless the human decides otherwise.
 
@@ -68,7 +71,7 @@ Untracked and unrelated to the change: `.vscode/` and `User Story/`. They are no
 
 Only commands that were actually run are listed. All runs used Node v26.12.0 (the project pins 14.17.3) with dependencies resolved fresh, not from the lockfile. The agent that drafted this text ran none of them; the figures come from `docs/verification.md` and from results the main session reported.
 
-**Latest full run, after the React 18 type fix, on the uncommitted working tree (reported by the main session)**
+**Latest full run, after the React 18 type fix (run by the main session on the working tree before it was committed; the commits added only that code and docs)**
 
 - Tests: 39 suites passed, 304 tests passed.
 - Snapshots: 12 passed.
@@ -103,7 +106,7 @@ Only commands that were actually run are listed. All runs used Node v26.12.0 (th
 ## Known Limitations
 
 - **Client-side pricing only.** All promo validation, discounts, shipping and totals are calculated in the browser. There is no backend. Totals must be revalidated server-side later, when a backend or real checkout is added (when applicable). The promo configuration and thresholds are in client code.
-- **Uncommitted changes.** The React 18 type fix and the verification and approval documentation changes are not in the branch history until the human authorizes a commit.
+- **Editor deprecation notices.** VS Code's Problems panel shows three notices from its own bundled TypeScript: `baseUrl` deprecated, `target=ES5` deprecated and `moduleResolution=node10` deprecated, all "will stop functioning in TypeScript 7.0". The project uses TypeScript 4.6.3, where `tsc` reports 0 errors. `tsconfig.json` is unchanged since the original migration commit (`db8c4bf`) and this PR does not touch it. `baseUrl` is how imports such as `utils/pricing` resolve, and changing these options needs a tooling upgrade (react-scripts and TypeScript), which is out of scope.
 - **Coverage not current.** Coverage was not re-run after the type fix. The figures reported come from a run with 9 snapshot failures.
 - **Unexplained snapshot result.** The 9 baseline snapshot tests now pass and the reason is unknown. The 12 passing snapshots should not be read as proof that markup is unchanged.
 - **Lint is not clean.** 7 errors and 2 warnings remain in files this change does not touch.
@@ -123,12 +126,12 @@ Only commands that were actually run are listed. All runs used Node v26.12.0 (th
 - **100% or oversized discounts** are tested only with injected rules at unit level. No configured code can reach them in the UI.
 - **Catalog limits.** The exact story figures ($20.00, $29.99, $30.00, $35.00, $99.99) cannot be built from the real catalog and are covered by automated tests with fixtures.
 - **Approval state of source documents.** `docs/approvals.md` records Phases 0 to 6 as approved by Akshaya EV. The `Status:` lines in `docs/requirements.md`, `docs/architecture.md`, `docs/design-review.md`, `docs/code-review.md` and `docs/verification.md` still read `Pending human review`. The Phase 7 row records the user's instruction to proceed, not an explicit "Approve Phase 7". The line-by-line human comparison of the requirements against the story document has not been done.
-- **Dependency change pending.** The pending type fix changes `@types/react` and `@types/react-dom` in `package.json` and edits `package-lock.json`. `docs/impl-plan.md` (ER-2) said not to commit lockfile changes as part of this story. The human should decide this before committing.
+- **Dependency and lockfile change.** The type fix (`4fba41b`) changes `@types/react` and `@types/react-dom` in `package.json` and edits `package-lock.json`. `docs/impl-plan.md` (ER-2) said not to commit lockfile changes as part of this story. The commit was made at the human's request, and the human should confirm this is acceptable or ask for the lockfile change to be split out.
 
 ## Reviewer Checklist
 
-- [ ] Confirm the commit list with `git log main..HEAD --oneline`, and decide whether the pending React 18 type fix and documentation changes are committed before or after this PR is opened.
-- [ ] Decide whether the `package-lock.json` change in the pending type fix is acceptable, given ER-2 in `docs/impl-plan.md`.
+- [ ] Confirm the commit list with `git log main..HEAD --oneline`.
+- [ ] Decide whether the `package-lock.json` change in commit `4fba41b` is acceptable, given ER-2 in `docs/impl-plan.md`.
 - [ ] Re-run `npm run typecheck`, `npm run lint` and `npm test -- --watchAll=false` and compare with the Test Evidence section.
 - [ ] Re-run `npm test -- --coverage --watchAll=false` and compare with the 90/64/90/90 thresholds. Coverage has not been measured since the type fix.
 - [ ] Investigate why the 9 baseline snapshot tests now pass, and confirm no snapshot file differs from `main`.
