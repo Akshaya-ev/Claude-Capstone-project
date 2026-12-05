@@ -443,6 +443,6 @@ After this document was written, the type baseline was removed (uncommitted at t
 - `CartProvider` and `ProductsProvider` are typed `FC<PropsWithChildren>`; two promo test wrappers use the same type; six `useCartTotalModule.default = ...` assignments in `useCartProducts.test.tsx` cast the module.
 - Results, run by the main session on 2026-12-05: `tsc --noEmit` reports 0 errors; `npm start` on a temporary port with `TSC_COMPILE_ON_ERROR=false` compiled with "No issues found"; the human's own `npm start` on 3001 showed the same; `npx react-scripts test --watchAll=false` gave 39 suites passed and 304 tests passed, 12 snapshots passed; lint is unchanged at 7 errors and 2 warnings in untouched files.
 - Why the 9 baseline snapshot tests now pass is not explained. No snapshot file was changed.
-- Coverage was not re-run after this change.
+- Coverage was re-run on 2026-12-05 after this change (`CI=true npx react-scripts test --coverage --watchAll=false`, exit code 0): statements 95.69%, branches 90%, functions 94.92%, lines 96.18%, against thresholds of 90, 64, 90 and 90. 39 suites and 304 tests passed, 12 snapshots passed.
 
 This supersedes the statements in sections 3.4, 3.6 and 6 that typecheck has 10 errors and that 9 snapshot tests fail. The earlier output in those sections is kept as the record of the run it came from.

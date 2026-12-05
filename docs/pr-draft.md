@@ -79,10 +79,12 @@ Only commands that were actually run are listed. All runs used Node v26.12.0 (th
 - `npm run lint`: 7 errors and 2 warnings, all in files this change does not touch (unchanged from the baseline).
 - `npm start` compiled with "No issues found" on a temporary port (main session) and, per the human, on port 3001.
 
-**Coverage (last measured, not re-run after the type fix)**
+**Coverage (re-run on 2026-12-05 after the type fix, on the committed tree)**
 
-- Statements 95.69%, branches 90%, functions 94.92%, lines 96.18%, against thresholds of 90%, 64%, 90% and 90%.
-- These numbers come from a run that still had the 9 baseline snapshot failures. The reason those 9 snapshot tests now pass is unexplained, and no snapshot file was changed. Coverage after the type fix has not been measured.
+- Command: `CI=true npx react-scripts test --coverage --watchAll=false`. Exit code 0, no coverage-threshold failure reported by jest.
+- All files: statements 95.69%, branches 90%, functions 94.92%, lines 96.18%, against the configured thresholds of 90%, 64%, 90% and 90% (statements, branches, functions, lines).
+- Same run: 39 suites passed, 304 tests passed, 12 snapshots passed.
+- These figures are the same as the earlier measurement, which was taken while the 9 baseline snapshot tests were failing. The reason those 9 now pass is still unexplained, and no snapshot file was changed.
 
 **Earlier run before the type fix (`docs/verification.md` sections 3.2 to 3.5, superseded for typecheck and snapshots)**
 
@@ -107,7 +109,6 @@ Only commands that were actually run are listed. All runs used Node v26.12.0 (th
 
 - **Client-side pricing only.** All promo validation, discounts, shipping and totals are calculated in the browser. There is no backend. Totals must be revalidated server-side later, when a backend or real checkout is added (when applicable). The promo configuration and thresholds are in client code.
 - **Editor deprecation notices.** VS Code's Problems panel shows three notices from its own bundled TypeScript: `baseUrl` deprecated, `target=ES5` deprecated and `moduleResolution=node10` deprecated, all "will stop functioning in TypeScript 7.0". The project uses TypeScript 4.6.3, where `tsc` reports 0 errors. `tsconfig.json` is unchanged since the original migration commit (`db8c4bf`) and this PR does not touch it. `baseUrl` is how imports such as `utils/pricing` resolve, and changing these options needs a tooling upgrade (react-scripts and TypeScript), which is out of scope.
-- **Coverage not current.** Coverage was not re-run after the type fix. The figures reported come from a run with 9 snapshot failures.
 - **Unexplained snapshot result.** The 9 baseline snapshot tests now pass and the reason is unknown. The 12 passing snapshots should not be read as proof that markup is unchanged.
 - **Lint is not clean.** 7 errors and 2 warnings remain in files this change does not touch.
 - **Environment.** Only Node v26.12.0 was used. Node 14.17.3 is untested. The lockfile was out of sync with `package.json` at baseline, so dependency versions were resolved fresh.
@@ -133,7 +134,7 @@ Only commands that were actually run are listed. All runs used Node v26.12.0 (th
 - [ ] Confirm the commit list with `git log main..HEAD --oneline`.
 - [ ] Decide whether the `package-lock.json` change in commit `4fba41b` is acceptable, given ER-2 in `docs/impl-plan.md`.
 - [ ] Re-run `npm run typecheck`, `npm run lint` and `npm test -- --watchAll=false` and compare with the Test Evidence section.
-- [ ] Re-run `npm test -- --coverage --watchAll=false` and compare with the 90/64/90/90 thresholds. Coverage has not been measured since the type fix.
+- [ ] Re-run `npm test -- --coverage --watchAll=false` and compare with the 90/64/90/90 thresholds. Last measured on 2026-12-05 at 95.69 / 90 / 94.92 / 96.18.
 - [ ] Investigate why the 9 baseline snapshot tests now pass, and confirm no snapshot file differs from `main`.
 - [ ] Confirm that client-side-only pricing is acceptable for now, and that server-side revalidation of totals is tracked for when a backend exists.
 - [ ] Compare the exact message texts in `docs/verification.md` section 2 with the story and decisions D-14, D-15, D-16, D-36, D-38 and D-42.
