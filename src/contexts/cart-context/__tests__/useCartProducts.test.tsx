@@ -44,10 +44,12 @@ describe('[contexts] - cart-context', () => {
         setupMockUseContext();
 
         const mockUpdateCartTotal = jest.fn();
-        useCartTotalModule.default = jest.fn().mockImplementation(() => ({
-          total: {},
-          updateCartTotal: mockUpdateCartTotal,
-        }));
+        (useCartTotalModule as { default: unknown }).default = jest
+          .fn()
+          .mockImplementation(() => ({
+            total: {},
+            updateCartTotal: mockUpdateCartTotal,
+          }));
 
         const mockCartProduct = mockCartProducts[0];
         const { result } = renderHook(() => useCartProducts(), { wrapper });
@@ -64,10 +66,12 @@ describe('[contexts] - cart-context', () => {
         setupMockUseContext([mockCartProduct]);
 
         const mockUpdateCartTotal = jest.fn();
-        useCartTotalModule.default = jest.fn().mockImplementation(() => ({
-          total: {},
-          updateCartTotal: mockUpdateCartTotal,
-        }));
+        (useCartTotalModule as { default: unknown }).default = jest
+          .fn()
+          .mockImplementation(() => ({
+            total: {},
+            updateCartTotal: mockUpdateCartTotal,
+          }));
 
         const { result } = renderHook(() => useCartProducts(), { wrapper });
 
@@ -86,10 +90,12 @@ describe('[contexts] - cart-context', () => {
         setupMockUseContext([mockCartProduct]);
 
         const mockUpdateCartTotal = jest.fn();
-        useCartTotalModule.default = jest.fn().mockImplementation(() => ({
-          total: {},
-          updateCartTotal: mockUpdateCartTotal,
-        }));
+        (useCartTotalModule as { default: unknown }).default = jest
+          .fn()
+          .mockImplementation(() => ({
+            total: {},
+            updateCartTotal: mockUpdateCartTotal,
+          }));
 
         const { result } = renderHook(() => useCartProducts(), { wrapper });
 
@@ -103,10 +109,12 @@ describe('[contexts] - cart-context', () => {
         setupMockUseContext([mockCartProducts[0]]);
 
         const mockUpdateCartTotal = jest.fn();
-        useCartTotalModule.default = jest.fn().mockImplementation(() => ({
-          total: {},
-          updateCartTotal: mockUpdateCartTotal,
-        }));
+        (useCartTotalModule as { default: unknown }).default = jest
+          .fn()
+          .mockImplementation(() => ({
+            total: {},
+            updateCartTotal: mockUpdateCartTotal,
+          }));
 
         const { result } = renderHook(() => useCartProducts(), { wrapper });
 
@@ -121,10 +129,12 @@ describe('[contexts] - cart-context', () => {
         setupMockUseContext([mockCartProduct]);
 
         const mockUpdateCartTotal = jest.fn();
-        useCartTotalModule.default = jest.fn().mockImplementation(() => ({
-          total: {},
-          updateCartTotal: mockUpdateCartTotal,
-        }));
+        (useCartTotalModule as { default: unknown }).default = jest
+          .fn()
+          .mockImplementation(() => ({
+            total: {},
+            updateCartTotal: mockUpdateCartTotal,
+          }));
 
         const { result } = renderHook(() => useCartProducts(), { wrapper });
 
@@ -139,10 +149,12 @@ describe('[contexts] - cart-context', () => {
         setupMockUseContext([mockCartProduct]);
 
         const mockUpdateCartTotal = jest.fn();
-        useCartTotalModule.default = jest.fn().mockImplementation(() => ({
-          total: {},
-          updateCartTotal: mockUpdateCartTotal,
-        }));
+        (useCartTotalModule as { default: unknown }).default = jest
+          .fn()
+          .mockImplementation(() => ({
+            total: {},
+            updateCartTotal: mockUpdateCartTotal,
+          }));
 
         const { result } = renderHook(() => useCartProducts(), { wrapper });
 

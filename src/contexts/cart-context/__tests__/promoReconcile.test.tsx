@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-hooks';
 import { ICartProduct } from 'models';
-import { FC, StrictMode } from 'react';
+import { FC, PropsWithChildren, StrictMode } from 'react';
 import { mockCartProducts } from 'utils/test/mocks';
 import { CartProvider, useCartContext } from '../CartContextProvider';
 import useCartProducts from '../useCartProducts';
@@ -24,7 +24,7 @@ const product = (
 const useHarness = () => ({ ...useCartContext(), ...useCartProducts() });
 
 const setup = (strict = false) => {
-  const wrapper: FC = ({ children }) =>
+  const wrapper: FC<PropsWithChildren> = ({ children }) =>
     strict ? (
       <StrictMode>
         <CartProvider>{children}</CartProvider>

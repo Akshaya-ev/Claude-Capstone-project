@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-hooks';
 import { ICartProduct } from 'models';
-import { FC } from 'react';
+import { FC, PropsWithChildren } from 'react';
 import { mockCartProducts } from 'utils/test/mocks';
 import { CartProvider } from '../CartContextProvider';
 import useCart from '../useCart';
@@ -25,7 +25,9 @@ interface IRender {
 
 const setup = () => {
   const renders: IRender[] = [];
-  const wrapper: FC = ({ children }) => <CartProvider>{children}</CartProvider>;
+  const wrapper: FC<PropsWithChildren> = ({ children }) => (
+    <CartProvider>{children}</CartProvider>
+  );
   const view = renderHook(
     () => {
       const cart = useCart();
