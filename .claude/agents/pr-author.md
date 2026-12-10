@@ -1,7 +1,7 @@
 ---
 name: pr-author
 description: Use when approved implementation, review, and verification artifacts are ready for a truthful pull-request and changelog draft.
-tools: Read, Grep, Glob, Write, Edit
+tools: Read, Grep, Glob, Write, Edit, mcp__git__git_status, mcp__git__git_diff, mcp__git__git_log, mcp__git__git_show, mcp__git__git_branch, mcp__git__git_remote
 model: inherit
 ---
 

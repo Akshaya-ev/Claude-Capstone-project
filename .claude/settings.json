@@ -1,4 +1,25 @@
 {
+  "enabledMcpjsonServers": ["git"],
+  "permissions": {
+    "allow": [
+      "mcp__git__git_status",
+      "mcp__git__git_diff",
+      "mcp__git__git_diff_staged",
+      "mcp__git__git_diff_unstaged",
+      "mcp__git__git_log",
+      "mcp__git__git_show",
+      "mcp__git__git_branch",
+      "mcp__git__git_remote"
+    ],
+    "ask": [
+      "mcp__git__git_add",
+      "mcp__git__git_commit",
+      "mcp__git__git_reset",
+      "mcp__git__git_checkout",
+      "mcp__git__git_create_branch"
+    ],
+    "deny": ["mcp__git__git_merge"]
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -11,7 +32,7 @@
         ]
       },
       {
-        "matcher": "Bash|PowerShell",
+        "matcher": "Bash|PowerShell|mcp__git__git_commit",
         "hooks": [
           {
             "type": "command",

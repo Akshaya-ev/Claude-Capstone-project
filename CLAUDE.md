@@ -23,6 +23,14 @@
 - Treat Phase 8 PR publication and Phase 9 merge as separate gates. Phase 9 must assess live PR reviews, checks, permissions, mergeability, and unresolved blockers; missing evidence is not a pass. Never merge, bypass branch protection, or claim a merge without explicit human authorization for the exact PR and verification of the resulting merged state.
 - Hooks and instructions are workflow safeguards, not a substitute for human review or repository permissions.
 
+## Git operations and MCP
+
+- The Git MCP server is configured in `.mcp.json` (`uvx mcp-server-git`, confined to this repository) and enabled in `.claude/settings.json`. Prefer its `mcp__git__*` tools for local Git work: status, diff, log, show, branch, add, commit, checkout and create-branch.
+- The server has no push, pull, fetch or pull-request tool. Use the Git CLI for those. They still need explicit human authorization, as described above.
+- `git_commit` is covered by the same commit gate as `git commit` (`.claude/hooks/scripts/pre-commit-guard.cjs`): the staged secret check and the full Jest suite. Commit, add, reset, checkout and create-branch always ask for permission. `git_merge` is denied; merging is a human-gated Phase 9 action.
+- Role agents that have no shell (`pr-author`, `merge-agent`) get only read-only Git tools. Do not give subagents commit tools.
+- If the MCP server is not connected (for example `uvx` is missing), fall back to the Git CLI, keep every gate, and say so in the report. Never claim an operation ran through MCP unless the tool call was made.
+
 ## Claude Code roles and commands
 
 - Role agents are defined in `.claude/agents/`. Invoke the desired role by its visible `@<name>` mention (for example `@planner` or `@implementer`); when using the Agent tool, select the same subagent name.

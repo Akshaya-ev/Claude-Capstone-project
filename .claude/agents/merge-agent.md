@@ -1,7 +1,7 @@
 ---
 name: merge-agent
 description: Use when an identified pull request needs a read-only merge-readiness assessment with live evidence and blockers.
-tools: Read, Grep, Glob, WebFetch
+tools: Read, Grep, Glob, WebFetch, mcp__git__git_status, mcp__git__git_diff, mcp__git__git_log, mcp__git__git_show, mcp__git__git_branch, mcp__git__git_remote
 model: inherit
 ---
 
