@@ -2,12 +2,16 @@ Status: Pending human review
 
 # PR draft: Promo codes and itemized pricing breakdown (User Story 1)
 
-- Branch: `feature/claude-sdlc`, base: `main`.
-- This is a draft for human review. No PR has been created, nothing has been pushed, and no reviewer has signed off.
+- Proposed PR (for the human to confirm; nothing has been created):
+  - Repository: `Akshaya-ev/Claude-Capstone-project` (remote `capstone`; `origin` is still the upstream author's repository and is not the target).
+  - Head: `feature/claude-sdlc`, at `05cf2bf` when this was written. Base: `main` at `069c143`, the unchanged upstream `main`.
+  - Title: `feat(cart): add promo codes and itemized pricing breakdown`.
+  - Draft state: not a draft. Requested reviewer: `Akshaya-ev` (named by the human on 2026-12-10). GitHub does not allow requesting the pull request author as a reviewer, so if the PR is created under that same account the request is expected to be rejected; the result will be reported, not assumed.
+- This is a draft for human review. On 2026-12-10 the human pushed both branches to the `capstone` remote, and `git ls-remote` showed `main` at `069c143` and `feature/claude-sdlc` at `05cf2bf`, matching the local branches. No PR has been created and no reviewer has signed off. The branch will gain at least one more commit if this draft is committed, and then needs another push before the PR is opened.
 
 > **Pricing is client-side only.** Promo rules, shipping rules and all totals are computed in the browser. The repository has no backend, and no server validates any of it. Totals shown in the cart and in the Checkout alert are not authoritative. They must be revalidated server-side when a backend or real checkout is added (when applicable).
 
-> **Everything described here is committed.** The React 18 type fix (`4fba41b`) and the docs (`e6eed4a`) were committed on 2026-12-05 at the human's request. Nothing is pushed. `.vscode/` and `User Story/` are untracked and not part of the PR.
+> **Everything described here is committed.** The React 18 type fix (`4fba41b`) and the docs (`e6eed4a`) were committed on 2026-12-05 at the human's request. `.vscode/` and `User Story/` are now in `.gitignore` (commit `05cf2bf`) and are not part of the PR.
 
 ## Summary
 
@@ -23,7 +27,7 @@ Business rules come from the story and `docs/requirements.md` (decisions D-01 to
 
 ## Changes Made
 
-These items are in the branch history. `git rev-list --count main..HEAD` gave 25 before the commit that updates this draft, so the branch has 26 commits after `main` once that commit is made. Confirm with `git log main..HEAD --oneline`.
+These items are in the branch history. `git rev-list --count main..feature/claude-sdlc` gave 30 at `05cf2bf` on 2026-12-10, before any commit that updates this draft. Confirm with `git log main..HEAD --oneline`.
 
 **Pricing module (new, pure, no React): `src/utils/pricing/`**
 
@@ -54,6 +58,14 @@ These items are in the branch history. `git rev-list --count main..HEAD` gave 25
 - `package.json`: `typecheck` script (`tsc --noEmit`).
 - `.claude/hooks`: the commit gate blocks only test failures beyond the 9 baseline failures (approved by Akshaya EV, 2026-12-04, per `docs/approvals.md`).
 - SDLC framework and phase documents under `docs/` (requirements, architecture, design review, implementation plan, code review, baseline records).
+
+**Git and GitHub MCP tooling for Claude Code (commits `c501c32`, `924054c`, `05cf2bf`)**
+
+- `.mcp.json` configures three MCP servers: `git` (`uvx mcp-server-git`), `github-pr` and `github-actions`. The two GitHub servers start through `scripts/github-mcp-launcher.cjs`, which runs the official `ghcr.io/github/github-mcp-server` image in Docker with a fixed tool allowlist and passes the token through the process environment only.
+- `.claude/settings.json`: read tools allowed; add, commit, reset, checkout, create-branch and the PR create, update and merge tools ask for permission; `git_merge` is denied.
+- Hooks: `pre-commit-guard.cjs` now also gates `mcp__git__git_commit` (secret check, commitlint, lint-staged, full Jest suite), because the MCP commit tool does not run git hooks. New `github-pr-guard.cjs` blocks PR create and update unless `docs/approvals.md` has a Phase 8 row marked Approved, and blocks merge unless it has a Phase 9 row marked Approved and an explicit `merge_method`.
+- Agents (`orchestration`, `merge-agent`, `pr-author`), the Phase 8 and 9 commands, `CLAUDE.md`, `docs/mcp-setup.md` and `docs/github-mcp-verification.md` were updated. `.gitignore` now ignores the dotenv file that holds the token, `.vscode/` and `User Story/`.
+- This is workflow tooling. It changes no application behaviour.
 
 **React 18 type fix (commit `4fba41b`)**
 
@@ -92,6 +104,13 @@ Only commands that were actually run are listed. All runs used Node v26.12.0 (th
 - `tsc --noEmit`: 10 errors, identical in file and count to `docs/phase-0-baseline.md`.
 - Lint: 7 errors and 2 warnings.
 
+**GitHub MCP tooling checks (2026-12-10)**
+
+- Token-free MCP handshake with a dummy token: `github-pr` listed exactly 5 tools and `github-actions` (read-only) exactly 3.
+- `node --test scripts/github-mcp-launcher.test.cjs`: 5 of 5 passed (run by the human; output seen by Claude; dummy tokens only).
+- `github-pr-guard.cjs`: 6 of 6 synthetic cases behaved as designed. The MCP commit gate was checked with a staged fake key (denied) and a non-conventional message (denied by commitlint).
+- Live read-only call after a restart: `list_pull_requests` on `Akshaya-ev/Claude-Capstone-project` returned an empty list (the repository had no PRs). No create, update or merge call has been made.
+
 **Manual UAT (reported by the human, not observed by any agent)**
 
 - Akshaya EV reported on 2026-12-05 that AC-01 to AC-08 passed in a browser on `http://localhost:3001`.
@@ -126,7 +145,8 @@ Only commands that were actually run are listed. All runs used Node v26.12.0 (th
 - **Display formats differ on purpose.** The Checkout alert amount is `$55.00` (D-42) and the installment hint keeps its existing `$ 6.11` format.
 - **100% or oversized discounts** are tested only with injected rules at unit level. No configured code can reach them in the UI.
 - **Catalog limits.** The exact story figures ($20.00, $29.99, $30.00, $35.00, $99.99) cannot be built from the real catalog and are covered by automated tests with fixtures.
-- **Approval state of source documents.** `docs/approvals.md` records Phases 0 to 6 as approved by Akshaya EV. The `Status:` lines in `docs/requirements.md`, `docs/architecture.md`, `docs/design-review.md`, `docs/code-review.md` and `docs/verification.md` still read `Pending human review`. The Phase 7 row records the user's instruction to proceed, not an explicit "Approve Phase 7". The line-by-line human comparison of the requirements against the story document has not been done.
+- **GitHub MCP is only partly exercised.** Only a read-only `list_pull_requests` call has been made. The token's Pull requests write permission is untested until the PR is created, and merging has never been run. The MCP commit tool skips git hooks, so the guard script stands in for commitlint and lint-staged on MCP commits. Docker Desktop must be running for the GitHub servers.
+- **Approval state of source documents.** `docs/approvals.md` records Phases 0 to 6 as approved by Akshaya EV, a Phase 7 row (the user's instruction to proceed), and a Phase 8 row ("I approve Phase 8", given on 2026-12-05 for the earlier draft; this refreshed draft needs the human's confirmation). The `Status:` lines in `docs/requirements.md`, `docs/architecture.md`, `docs/design-review.md`, `docs/code-review.md` and `docs/verification.md` still read `Pending human review`. The Phase 7 row records the user's instruction to proceed, not an explicit "Approve Phase 7". The line-by-line human comparison of the requirements against the story document has not been done.
 - **Dependency and lockfile change.** The type fix (`4fba41b`) changes `@types/react` and `@types/react-dom` in `package.json` and edits `package-lock.json`. `docs/impl-plan.md` (ER-2) said not to commit lockfile changes as part of this story. The commit was made at the human's request, and the human should confirm this is acceptable or ask for the lockfile change to be split out.
 
 ## Reviewer Checklist
@@ -143,5 +163,8 @@ Only commands that were actually run are listed. All runs used Node v26.12.0 (th
 - [ ] Decide whether deferred findings R-04, R-05 and R-06 are acceptable for this PR or need follow-up.
 - [ ] Confirm that Phase 7 is approved, or correct the Phase 7 row in `docs/approvals.md`.
 - [ ] Review the `Status:` lines of the phase documents and update them yourself where appropriate.
-- [ ] Confirm that `.vscode/` and `User Story/` stay out of the PR.
-- [ ] Authorize explicitly, as a separate action, any commit, push and PR creation.
+- [ ] Confirm that `.vscode/` and `User Story/` stay out of the PR (they are now in `.gitignore`).
+- [ ] Confirm the PR target is `Akshaya-ev/Claude-Capstone-project` (not `origin`, the upstream repository), head `feature/claude-sdlc`, base `main`, and confirm the title, draft state and the `Akshaya-ev` reviewer request.
+- [ ] Check that the token is scoped to this repository with Pull requests read and write and Actions read, and that the PR create call is the first write test.
+- [ ] Review the MCP gates: `docs/mcp-setup.md`, `.claude/settings.json` and `github-pr-guard.cjs`.
+- [ ] Authorize the exact PR details explicitly before creation. Merging needs a separate Phase 9 assessment, a Phase 9 decision recorded in `docs/approvals.md`, and a named merge method.

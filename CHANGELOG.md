@@ -14,15 +14,18 @@
 - Automatic re-validation when items are added, removed or change quantity. A code that no longer qualifies is removed with a visible message, including when the cart becomes empty.
 - Pure pricing functions in `src/utils/pricing`, calculated in integer cents with round-half-up, with boundary tests.
 - `typecheck` npm script (`tsc --noEmit`).
+- Git and GitHub MCP tooling for Claude Code: `git`, `github-pr` and `github-actions` servers in `.mcp.json` (the GitHub servers run the official Docker image through `scripts/github-mcp-launcher.cjs`), permission rules, a commit gate for MCP commits, and a guard that blocks PR creation and merge unless the matching human approval is recorded in `docs/approvals.md`.
 
 ### Changed
 
 - The Checkout confirmation now shows the final Total (`Checkout - Total: $55.00` style) instead of the Subtotal.
 - The installment hint is now calculated from the final Total, including shipping, instead of the Subtotal.
+- `@types/react` and `@types/react-dom` raised to ^18 to match React 18, so the dev server compiles without type warnings.
 - The old single SUBTOTAL footer block is replaced by the pricing breakdown, and the footer text colours of the new controls were raised for contrast (calculated, not yet checked in a browser).
 
 ### Known limitations
 
 - Pricing is client-side only. Totals must be revalidated server-side when a backend or real checkout is added (when applicable).
 - No promo expiry support.
+- The GitHub MCP write tools (create, update and merge a PR) have not been exercised yet; only a read-only call has.
 - Open items: Discount line wording for `FREESHIP` (OQ-16), placement of the empty-cart removal message (OQ-21), footer layout (OQ-24), and re-applying the same code.
