@@ -1,7 +1,12 @@
 {
-  "enabledMcpjsonServers": ["git"],
+  "enabledMcpjsonServers": ["git", "github-pr", "github-actions"],
   "permissions": {
     "allow": [
+      "mcp__github-pr__list_pull_requests",
+      "mcp__github-pr__pull_request_read",
+      "mcp__github-actions__actions_get",
+      "mcp__github-actions__actions_list",
+      "mcp__github-actions__get_job_logs",
       "mcp__git__git_status",
       "mcp__git__git_diff",
       "mcp__git__git_diff_staged",
@@ -12,6 +17,9 @@
       "mcp__git__git_remote"
     ],
     "ask": [
+      "mcp__github-pr__create_pull_request",
+      "mcp__github-pr__update_pull_request",
+      "mcp__github-pr__merge_pull_request",
       "mcp__git__git_add",
       "mcp__git__git_commit",
       "mcp__git__git_reset",
@@ -27,6 +35,16 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/pre-tool-use.cjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__github-pr__create_pull_request|mcp__github-pr__update_pull_request|mcp__github-pr__merge_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/scripts/github-pr-guard.cjs\"",
             "timeout": 10
           }
         ]

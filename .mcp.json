@@ -4,6 +4,16 @@
       "type": "stdio",
       "command": "uvx",
       "args": ["mcp-server-git", "--repository", "."]
+    },
+    "github-pr": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["scripts/github-mcp-launcher.cjs", "pr"]
+    },
+    "github-actions": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["scripts/github-mcp-launcher.cjs", "actions"]
     }
   }
 }

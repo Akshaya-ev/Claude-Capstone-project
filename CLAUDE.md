@@ -31,6 +31,16 @@
 - Role agents that have no shell (`pr-author`, `merge-agent`) get only read-only Git tools. Do not give subagents commit tools.
 - If the MCP server is not connected (for example `uvx` is missing), fall back to the Git CLI, keep every gate, and say so in the report. Never claim an operation ran through MCP unless the tool call was made.
 
+## GitHub MCP: pull requests and merge
+
+- `.mcp.json` defines two more servers, `github-pr` and `github-actions`. Both start through `scripts/github-mcp-launcher.cjs`, which runs the official `ghcr.io/github/github-mcp-server` image in Docker with a fixed tool allowlist. Docker Desktop must be running.
+- `github-pr` exposes only `create_pull_request`, `list_pull_requests`, `pull_request_read`, `update_pull_request` and `merge_pull_request`. `github-actions` is read-only: `actions_get`, `actions_list`, `get_job_logs`.
+- The launcher reads the `GITHUB_PERSONAL_ACCESS_TOKEN` value from the project's ignored dotenv file and passes it to the container only through the process environment. Never read, print, log or commit the token, put it in arguments or documentation, or ask the user to paste it. If it may have leaked, the user must revoke and replace it.
+- **Phase 8:** create or update the PR with `mcp__github-pr__create_pull_request` only after the human authorizes the exact owner/repository, head and base, title, body, draft state and reviewers. The server cannot push, so the branch must already be pushed. Verify the PR number, URL and head SHA afterwards.
+- **Phase 9:** run the `merge-agent` read-only assessment first. Merge with `mcp__github-pr__merge_pull_request` only after the human authorizes that exact PR and merge method. Never enable auto-merge, bypass branch protection or substitute a local merge or push. Verify the merged state and merge commit from GitHub before saying it merged.
+- Enforcement: the write tools always prompt for permission, and `.claude/hooks/scripts/github-pr-guard.cjs` blocks create and update unless `docs/approvals.md` has a Phase 8 row marked Approved, and blocks merge unless it has a Phase 9 row marked Approved and `merge_method` is given. These checks do not replace the human's authorization of the exact PR.
+- The tool allowlists do not shrink what the PAT itself can do. Use a fine-grained token limited to this repository: Pull requests read and write, and Actions read.
+
 ## Claude Code roles and commands
 
 - Role agents are defined in `.claude/agents/`. Invoke the desired role by its visible `@<name>` mention (for example `@planner` or `@implementer`); when using the Agent tool, select the same subagent name.
