@@ -19,8 +19,16 @@ describe('[contexts] - cart-context', () => {
         return isOpen;
       });
       const mockUseContext = jest.fn().mockImplementation(() => ({
-        isOPen: initialIsOpen,
+        isOpen: initialIsOpen,
         setIsOpen: mockIsOpen,
+        // Hooks read `products` from the context. An empty list keeps any
+        // value derived from it (such as a pricing breakdown) well defined.
+        products: [],
+        // Promo state added to the provider in T-11.
+        appliedPromoCode: null,
+        setAppliedPromoCode: jest.fn(),
+        promoMessage: null,
+        setPromoMessage: jest.fn(),
       }));
       React.useContext = mockUseContext;
     };

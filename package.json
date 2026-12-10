@@ -11,8 +11,6 @@
     "@testing-library/user-event": "^13.5.0",
     "@types/jest": "^27.4.1",
     "@types/node": "^16.11.25",
-    "@types/react": "^17.0.43",
-    "@types/react-dom": "^17.0.14",
     "axios": "^0.26.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
@@ -29,6 +27,7 @@
     "deploy": "firebase deploy",
     "eject": "react-scripts eject",
     "lint": "eslint ./src",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write \"**/*.+(ts|tsx|js|json|css)\""
   },
   "jest": {
@@ -79,6 +78,8 @@
     "@commitlint/cli": "^16.2.1",
     "@commitlint/config-conventional": "^16.2.1",
     "@testing-library/react-hooks": "^7.0.2",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "@types/styled-components": "^5.1.23",
     "firebase-tools": "^15.19.0",
     "husky": "^4.2.5",
